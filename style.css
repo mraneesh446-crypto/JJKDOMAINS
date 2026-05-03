@@ -1,0 +1,408 @@
+:root {
+    --bg-color: #050505;
+    --text-color: #e0e0e0;
+    --accent-color: #4a90e2; /* Default blue-ish */
+    --ui-bg: rgba(10, 10, 10, 0.7);
+    --font-main: 'Inter', sans-serif;
+    --font-heading: 'Cinzel Decorative', cursive;
+    --energy-color: #00ffcc;
+    --transition-speed: 0.8s;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#domain-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    transition: all var(--transition-speed) ease;
+}
+
+/* Base Dashboard UI */
+.dashboard {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 10;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 1.5s ease, background 1.5s ease;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+h1 {
+    font-family: var(--font-heading);
+    font-size: 2.3rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px var(--accent-color);
+    transition: text-shadow 0.5s ease;
+}
+
+.status {
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: var(--ui-bg);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--accent-color);
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    transition: all 0.5s ease;
+}
+
+.main-content {
+    display: flex;
+    gap: 2rem;
+    flex: 1;
+    min-height: 0;
+}
+
+.camera-container {
+    flex: 2;
+    position: relative;
+    background: #000;
+    border: 2px solid var(--accent-color);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: border-color 0.5s ease;
+}
+
+.input_video {
+    display: none; /* Hide raw video, draw on canvas */
+}
+
+.output_canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* ensure the whole hand can be seen properly */
+    transform: scaleX(-1); /* Mirror view */
+    background: #000;
+}
+
+/* UI details for camera */
+.camera-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.scan-line {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color);
+    opacity: 0.5;
+    box-shadow: 0 0 10px var(--accent-color);
+    animation: scan 3s linear infinite;
+    transition: background 0.5s, box-shadow 0.5s;
+}
+
+.camera-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--accent-color);
+    text-shadow: 0 0 10px var(--accent-color);
+    animation: pulseText 1.5s infinite alternate;
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+.corner-brackets {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-color: var(--accent-color);
+    border-style: solid;
+    transition: all 0.5s;
+    opacity: 0.8;
+}
+.top-left { top: 20px; left: 20px; border-width: 3px 0 0 3px; }
+.top-right { top: 20px; right: 20px; border-width: 3px 3px 0 0; }
+.bottom-left { bottom: 20px; left: 20px; border-width: 0 0 3px 3px; }
+.bottom-right { bottom: 20px; right: 20px; border-width: 0 3px 3px 0; }
+
+.info-panel {
+    flex: 1;
+    background: var(--ui-bg);
+    border-radius: 8px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+}
+
+.info-panel h2 {
+    font-family: var(--font-heading);
+    margin-bottom: 1.5rem;
+    color: var(--accent-color);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 0.5rem;
+    transition: color 0.5s ease;
+}
+
+.signs-list {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.sign-item {
+    padding: 1rem;
+    background: rgba(0,0,0,0.5);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.sign-item.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--energy-color);
+    box-shadow: 0 0 15px rgba(255,255,255,0.05);
+    transform: translateX(10px);
+}
+
+.sign-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.sign-req {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 0.3rem;
+}
+
+.energy-bar-container {
+    margin-top: auto;
+}
+
+.energy-label {
+    margin-bottom: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.energy-bar {
+    height: 25px;
+    background: #111;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #333;
+    position: relative;
+}
+
+.energy-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #000, var(--energy-color));
+    box-shadow: 0 0 15px var(--energy-color);
+    transition: width 0.3s ease, background 0.5s ease, box-shadow 0.5s ease;
+}
+
+.energy-bar::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(0,0,0,0.2) 10px,
+        rgba(0,0,0,0.2) 20px
+    );
+    pointer-events: none;
+}
+
+/* Domains Setup */
+.domain-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.domain-text {
+    font-family: var(--font-heading);
+    font-size: 5rem;
+    color: white;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 1s ease;
+    text-shadow: 0 0 20px rgba(0,0,0,1), 0 0 40px rgba(255,255,255,0.8);
+    z-index: 5;
+    white-space: nowrap;
+}
+
+/* Unlimited Void (Gojo) */
+.domain-unlimited-void .dashboard {
+    --accent-color: #00f3ff;
+    --energy-color: #00f3ff;
+    background: transparent;
+    opacity: 0.15;
+    transition: opacity 1.5s ease;
+}
+
+.domain-unlimited-void .unlimited-void-overlay {
+    opacity: 1;
+    background: url('/unlimited_void.png') center/cover no-repeat;
+    animation: domainPan 20s linear infinite alternate;
+}
+
+.domain-unlimited-void .dashboard .main-content, 
+.domain-unlimited-void .dashboard header {
+    position: relative;
+    z-index: 10;
+}
+
+.domain-unlimited-void .domain-text {
+    opacity: 1;
+    transform: scale(1);
+    animation: pulseVoidText 2s infinite alternate;
+}
+
+/* Malevolent Shrine (Sukuna) */
+.domain-malevolent-shrine .dashboard {
+    --accent-color: #ff0033;
+    --energy-color: #ff0033;
+    background: transparent;
+    opacity: 0.15;
+    transition: opacity 1.5s ease;
+}
+
+.domain-malevolent-shrine .malevolent-shrine-overlay {
+    opacity: 1;
+    background: url('/malevolent_shrine.png') center/cover no-repeat;
+    animation: domainZoom 15s ease-out forwards;
+}
+
+.blood-moon {
+    display: none;
+}
+
+.domain-malevolent-shrine .domain-text.text-red {
+    color: #ff3333;
+    text-shadow: 0 0 20px #ff0033, 0 0 40px #ff0000, 0 0 60px #800000;
+    opacity: 1;
+    transform: scale(1);
+    animation: shakeText 0.5s infinite;
+}
+
+.slashes {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background-image: 
+        linear-gradient(45deg, transparent 48%, rgba(255,0,0,0.15) 49%, rgba(255,0,0,0.8) 50%, rgba(255,0,0,0.15) 51%, transparent 52%),
+        linear-gradient(-45deg, transparent 48%, rgba(255,0,0,0.15) 49%, rgba(255,0,0,0.8) 50%, rgba(255,0,0,0.15) 51%, transparent 52%);
+    background-size: 150px 150px;
+    opacity: 0;
+    animation: slashEffect 0.3s ease-out infinite;
+    mix-blend-mode: overlay;
+}
+.domain-malevolent-shrine .slashes {
+    opacity: 1;
+}
+
+/* Background Animations */
+@keyframes domainPan {
+    0% { background-position: 0% 50%; transform: scale(1.05); filter: brightness(0.8) contrast(1.2); }
+    100% { background-position: 100% 50%; transform: scale(1.15); filter: brightness(1.2) contrast(1.1); }
+}
+@keyframes domainZoom {
+    0% { transform: scale(1); filter: brightness(0.8); }
+    100% { transform: scale(1.1); filter: brightness(1.1); }
+}
+
+/* Base Animations */
+@keyframes spin { 100% { transform: rotate(360deg); } }
+@keyframes stars {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-200px); }
+}
+@keyframes pulseText {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+@keyframes pulseVoidText {
+    0% { filter: drop-shadow(0 0 10px #00f3ff); }
+    100% { filter: drop-shadow(0 0 30px #ffffff); letter-spacing: 2px; }
+}
+@keyframes pulseMoon {
+    0% { transform: scale(1); opacity: 0.3; }
+    100% { transform: scale(1.1); opacity: 0.5; }
+}
+@keyframes slashEffect {
+    0% { background-position: 0 0; opacity: 0.8; }
+    50% { opacity: 0.4; }
+    100% { background-position: 150px 150px; opacity: 0.8; }
+}
+@keyframes shakeText {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    20% { transform: translate(-3px, 0px) rotate(1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    40% { transform: translate(1px, -1px) rotate(1deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    60% { transform: translate(-3px, 1px) rotate(0deg); }
+    70% { transform: translate(3px, 1px) rotate(-1deg); }
+    80% { transform: translate(-1px, -1px) rotate(1deg); }
+    90% { transform: translate(1px, 2px) rotate(0deg); }
+    100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+/* Media Queries */
+@media (max-width: 1024px) {
+    .main-content { flex-direction: column; }
+    .camera-container { flex: none; height: 50vh; }
+    .domain-text { font-size: 3rem; }
+}
